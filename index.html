@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Generador de Contratos CUNSOL</title>
+    <style>
+        /* --- 1. BASE & TIPOGRAFÍA --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Segoe UI', 'Roboto', sans-serif; 
+            /* Fondo base oscuro */
+            background-color: #0f0c29; 
+            color: #E0E0E0; 
+            padding: 40px; 
+            padding-bottom: 60px; /* Espacio para los créditos */
+            min-height: 100vh;
+            overflow-x: hidden;
+            
+            /* Scrollbar personalizado */
+            scrollbar-width: thin;
+            scrollbar-color: #444 #1a1a1a;
+        }
+
+        /* --- SCROLLBAR --- */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #03DAC5; }
+
+        /* --- FONDO ANIMADO MEJORADO (AURORA + ORBES) --- */
+        .background-animation {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .circles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; }
+        .circles li {
+            position: absolute;
+            display: block;
+            list-style: none;
+            width: 20px; height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            animation: animate 25s linear infinite;
+            bottom: -150px;
+            border-radius: 50%; /* Círculos perfectos */
+            box-shadow: 0 0 10px rgba(255,255,255,0.1); /* Resplandor suave */
+        }
+        .circles li:nth-child(1) { left: 25%; width: 80px; height: 80px; animation-delay: 0s; }
+        .circles li:nth-child(2) { left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+        .circles li:nth-child(3) { left: 70%; width: 20px; height: 20px; animation-delay: 4s; }
+        .circles li:nth-child(4) { left: 40%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 18s; }
+        .circles li:nth-child(5) { left: 65%; width: 20px; height: 20px; animation-delay: 0s; }
+        .circles li:nth-child(6) { left: 75%; width: 110px; height: 110px; animation-delay: 3s; }
+        .circles li:nth-child(7) { left: 35%; width: 150px; height: 150px; animation-delay: 7s; }
+        .circles li:nth-child(8) { left: 50%; width: 25px; height: 25px; animation-delay: 15s; animation-duration: 45s; }
+        .circles li:nth-child(9) { left: 20%; width: 15px; height: 15px; animation-delay: 2s; animation-duration: 35s; }
+        .circles li:nth-child(10) { left: 85%; width: 150px; height: 150px; animation-delay: 0s; animation-duration: 11s; }
+
+        @keyframes animate {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 0; }
+            100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; }
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .container { 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            padding: 3rem; 
+            background-color: rgba(30, 30, 30, 0.75); /* Más transparencia */
+            border-radius: 16px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); 
+            border: 1px solid rgba(255, 255, 255, 0.08); 
+            backdrop-filter: blur(20px); /* Mayor desenfoque */
+            -webkit-backdrop-filter: blur(20px); 
+            position: relative; 
+            z-index: 1; 
+        }
+
+        /* --- ENCABEZADO --- */
+        .header-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 2rem;
+        }
+        .app-logo {
+            height: 90px; 
+            margin-bottom: 1.2rem;
+            filter: drop-shadow(0 0 8px rgba(255,255,255,0.2));
+            transition: transform 0.3s;
+        }
+        .app-logo:hover { transform: scale(1.05); }
+        h1 { text-align: center; color: #FFF; font-size: 2rem; margin: 0; font-weight: 700; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        .subtitle { text-align: center; color: #03DAC5; font-size: 1rem; margin-top: 0.5rem; font-weight: 500; opacity: 0.9; }
+
+        /* --- FORMULARIO --- */
+        .section-title {
+            grid-column: 1 / -1;
+            font-size: 0.95rem;
+            color: #BB86FC;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; }
+        .full-width { grid-column: 1 / -1; }
+        
+        label { font-weight: 600; margin-bottom: 0.6rem; color: #bbb; font-size: 0.85rem; margin-left: 2px; }
+        
+        input[type="text"], input[type="number"], input[type="date"], select, textarea { 
+            background-color: rgba(31, 31, 31, 0.8); 
+            border: 1px solid #444; 
+            color: #fff; 
+            padding: 0.9rem; 
+            border-radius: 8px; 
+            font-size: 0.95rem; 
+            transition: all 0.2s ease; 
+        }
+        input:focus, select:focus, textarea:focus { 
+            outline: none; 
+            border-color: #03DAC5; 
+            box-shadow: 0 0 0 3px rgba(3, 218, 197, 0.15); 
+            background-color: #252525;
+        }
+        
+        textarea { min-height: 150px; resize: vertical; line-height: 1.5; font-family: 'Consolas', monospace; }
+        textarea[readonly] { background-color: rgba(22, 22, 22, 0.5); color: #777; border: 1px dashed #333; cursor: default; }
+        
+        /* --- CAJAS --- */
+        .config-box, .builder-box {
+            grid-column: 1 / -1;
+            background-color: rgba(35, 35, 35, 0.6);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+        
+        .mode-selector {
+            display: flex; gap: 25px; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #333;
+        }
+        .radio-option { display: flex; align-items: center; cursor: pointer; color: #DDD; font-weight: 500; }
+        .radio-option input { margin-right: 8px; accent-color: #03DAC5; width: 18px; height: 18px; }
+
+        .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+        .checkbox-item { 
+            display: flex; align-items: center; 
+            background-color: rgba(42, 42, 42, 0.8); 
+            padding: 12px 15px; border-radius: 8px; 
+            cursor: pointer; transition: all 0.2s ease; 
+            border: 1px solid transparent; user-select: none;
+        }
+        .checkbox-item:hover { background-color: #3a3a3a; border-color: #555; transform: translateY(-2px); }
+        .checkbox-item input { margin-right: 12px; accent-color: #BB86FC; width: 18px; height: 18px; cursor: pointer; }
+        .checkbox-item span { font-size: 0.9rem; color: #ddd; }
+        .disabled-area { opacity: 0.3; pointer-events: none; filter: grayscale(1); }
+
+        /* --- BOTÓN --- */
+        .submit-btn { 
+            grid-column: 1 / -1; 
+            background: linear-gradient(135deg, #03DAC5, #008f8a); 
+            color: #000; font-weight: 800; font-size: 1.2rem; padding: 1.2rem; 
+            border: none; border-radius: 8px; cursor: pointer; 
+            transition: all 0.3s ease; margin-top: 2.5rem; 
+            text-transform: uppercase; letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(3, 218, 197, 0.3);
+        }
+        .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(3, 218, 197, 0.5); filter: brightness(1.1); }
+        .submit-btn:active { transform: scale(0.98); }
+        .submit-btn:disabled { background: #444; color: #888; cursor: wait; transform: none; box-shadow: none; }
+
+        #status-message { grid-column: 1 / -1; text-align: center; margin-top: 1rem; padding: 10px; border-radius: 6px; font-size: 0.95rem; font-weight: bold; min-height: 40px; opacity: 0; transition: opacity 0.3s; }
+        #status-message.visible { opacity: 1; }
+        .success { color: #03DAC5; background: rgba(3, 218, 197, 0.1); border: 1px solid rgba(3, 218, 197, 0.2); }
+        .error { color: #CF6679; background: rgba(207, 102, 121, 0.1); border: 1px solid rgba(207, 102, 121, 0.2); }
+
+        /* --- CRÉDITOS (FOOTER) --- */
+        .app-footer {
+            position: fixed;
+            bottom: 0; left: 0; width: 100%;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.8rem;
+            color: #666;
+            background: rgba(15, 12, 41, 0.9);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+        .app-footer strong { color: #888; font-weight: 600; }
+        .app-footer span { margin: 0 5px; color: #444; }
+    </style>
+</head>
+<body>
+
+    <div class="background-animation"></div>
+    <ul class="circles">
+        <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+    </ul>
+
+    <div class="container">
+        
+        <div class="header-brand">
+            <img src="logo.png" alt="Logo Institución" class="app-logo" onerror="this.style.display='none'">
+            <h1>GENERADOR DE CONTRATOS</h1>
+            <p class="subtitle">Sistema Universal de Gestión Docente</p>
+        </div>
+
+        <form id="contract-form">
+            <div class="form-grid">
+                
+                <div class="config-box form-grid" style="margin:0;">
+                    <div class="full-width">
+                        <h3 style="color:#03DAC5; margin:0 0 10px 0; font-size:1rem;">1. Configuración del Documento</h3>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Título del Encabezado en Word (Opcional)</label>
+                        <input type="text" id="encabezado_superior" placeholder="Ej: CUNSOL - ESCUELA DE VACACIONES DICIEMBRE 2024">
+                    </div>
+                </div>
+
+                <div class="section-title">2. Datos Personales y Laborales</div>
+
+                <div class="form-group"><label>Nombre Completo</label><input type="text" id="nombre" required></div>
+                <div class="form-group"><label>Puesto Nominal</label><input type="text" id="puesto" required></div>
+                <div class="form-group"><label>Salario Mensual</label><input type="text" id="salario_mensual" required></div>
+                <div class="form-group"><label>Bono Mensual</label><input type="text" id="bono_mensual" required></div>
+                <div class="form-group"><label>Fecha de Inicio</label><input type="date" id="fecha_inicio" required></div>
+                <div class="form-group"><label>Fecha de Fin</label><input type="date" id="fecha_fin" required></div>
+                <div class="form-group"><label>CUI / DPI</label><input type="text" id="cui_dpi" required></div>
+                <div class="form-group"><label>Registro Personal</label><input type="text" id="registro_personal" required></div>
+                <div class="form-group full-width"><label>Carrera / Programa</label><input type="text" id="carrera" required></div>
+
+                <div class="section-title">3. Detalles de Contratación</div>
+
+                <div class="form-group"><label>Partida Presupuestaria</label><input type="text" id="partida_presupuestal" required></div>
+                <div class="form-group"><label>Plaza</label><input type="text" id="plaza" required></div>
+                <div class="form-group"><label>Clasificación</label><input type="text" id="clasificacion" required></div>
+                <div class="form-group"><label>Horas Contratadas</label><input type="text" id="no_de_horas" required></div>
+                <div class="form-group full-width"><label>Horario Laboral</label><input type="text" id="horario" required></div>
+
+                <div class="section-title">4. Datos Académicos (Si aplica)</div>
+                
+                <div class="form-group"><label>Nombre del Curso</label><input type="text" id="curso" placeholder="Dejar vacío si no es docencia directa"></div>
+                <div class="form-group"><label>Sección</label><input type="text" id="seccion"></div>
+                <div class="form-group"><label>Ciclo</label><input type="text" id="ciclo"></div>
+
+                <div class="section-title" style="margin-top: 2rem;">5. Definición de Atribuciones</div>
+
+                <div class="builder-box">
+                    <div class="mode-selector">
+                        <label class="radio-option">
+                            <input type="radio" name="metodo_atribucion" value="auto" checked>
+                            Modo Automático (Seleccionar Roles)
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="metodo_atribucion" value="manual">
+                            Modo Manual (Edición Libre)
+                        </label>
+                    </div>
+
+                    <div id="zona_automatica" class="checkbox-grid">
+                        <label class="checkbox-item"><input type="checkbox" value="docente_interino"> <span>Docencia (Semestre)</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="coordinador_carrera"> <span>Coord. Carrera</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="asesor_juridico"> <span>Asesor Jurídico</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="supervisor_bufete"> <span>Superv. Bufete</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="supervisor_clinicas"> <span>Superv. Clínicas</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="revisor_tesis"> <span>Revisor Tesis</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="consejero_tesis"> <span>Consejero Tesis</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="docente_unidad_tesis"> <span>Doc. Unidad Tesis</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="supervisor_eps"> <span>Supervisor EPS</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="examen_tecnico"> <span>Examen Técnico</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="investigacion_coord"> <span>Invest. (Coord)</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="investigacion_doc"> <span>Invest. (Doc)</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="coord_vacaciones"> <span>Coord. Vacaciones</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="docente_vacaciones"> <span>Doc. Vacaciones</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="postgrado_coord"> <span>Postg. (Coord)</span></label>
+                        <label class="checkbox-item"><input type="checkbox" value="postgrado_doc"> <span>Postg. (Doc)</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group full-width" style="margin-top: 1rem;">
+                    <label for="atribuciones_especificas">Vista Previa del Texto (Se inyectará en el Word)</label>
+                    <textarea id="atribuciones_especificas" readonly placeholder="Seleccione roles arriba para generar el texto..."></textarea>
+                </div>
+                
+                <button type="submit" id="btn-generar" class="submit-btn">Generar Contrato .DOCX</button>
+                <div id="status-message"></div>
+            </div>
+        </form>
+    </div>
+
+    <div class="app-footer">
+        Generador de Contratos v1.0 <span>|</span> 
+        Desarrollado por <strong>Allan Daniel Ralón Gamboa</strong> para CUNSOL <span>|</span> 
+        2025
+    </div>
+
+    <script>
+        const textosAtribuciones = {
+            docente_interino: "Elaborar el programa del curso; Planificar su docencia; Brindar asesoría a estudiantes y atender consultas, relacionadas con el curso; Calificar exámenes y trabajos; Elaborar cuadros de zonas; Informar a su coordinador de las actividades extra-aula que realice; Publicar a los estudiantes las zonas de los cursos que imparte dentro del aula en forma física, en la fecha que sea establecida por el departamento de Control Académico; Presentarse con la Evaluación al Coordinador de Carrera, con cinco días de anticipación al examen, reproducirlos y recogerlos el mismo día, siendo responsable de los mismos; Es obligación presentarse a firmar las Actas oficiales del sistema cuando el departamento de Control Académico lo solicite; Enviar las Actas de notas debidamente firmadas en el formato que Control Académico proporcione, adjuntando los cuadros de zonas, dentro de los cinco días hábiles posteriores a la realización de dichas pruebas al departamento de control académico; Será responsable del resguardo de los exámenes por un período de un año; Asistencia a capacitaciones que convoque Dirección, Coordinación Académica y/o Coordinación de Carrera; Apoyar al coordinador de la Carrera en la planificación y ejecución del plan operativo; Otras atribuciones indicadas en el Artículo 18, Reglamento de Personal Académico Fuera de Carrera; Otras actividades inherentes a su puesto que le sean requeridas por la Coordinación de la Carrera o autoridades de la Unidad Académica. Participar en comisiones en apoyo a la Coordinación de la Carrera.",
+            coordinador_carrera: "Docente encargada de Coordinar la Carrera. Organizar, coordinar y supervisar la docencia de la Carrera; Coordinar y revisar los programas correspondientes a la Carrera y proponer al Coordinador Académico los cambios que estime necesarios; Responsable del control de asistencia de los docentes de la Carrera; Planificar actividades académicas y colaborar en la ejecución de actividades planificadas por la Dirección. Responsable de la entrega de Actas de todos los docentes a su cargo, en las fechas establecidas por Control Académico. Firmar, sellar y revisar que las actas de notas de fin de curso cumplan con los requisitos establecidos por Control Académico. Supervisar que los docentes publiquen las notas de zona de los cursos. Resguardar los exámenes y claves para primera y segunda retrasada. Organizar actividades académicas que tiendan a elevar el nivel científico y pedagógico del personal docente. Elaborar y evaluar el Plan Operativo Anual de la Carrera. Asesorar a los docentes en la elaboración de los exámenes y aprobar su impresión. Velar por el cumplimiento en la entrega del cuadro de registro de calificaciones de zona y de las actas de exámenes en las fechas estipuladas. Convocar y dirigir las sesiones de profesores de la Carrera. Otras atribuciones indicadas en el Artículo 28 del Reglamento General de Centros Regionales.",
+            asesor_juridico: "El puesto de Asesor Jurídico corresponde a la modalidad de Bufete Popular del Ejercicio de Práctica Supervisada de la Carrera de Licenciatura en Ciencias Jurídicas y Sociales, Abogacía y Notariado, del Centro Universitario de Sololá (CUNSOL). El docente responsable tiene a su cargo la planificación y ejecución de las actividades propias de esta modalidad, así como la fiscalización permanente del trabajo de los estudiantes que realizan su Ejercicio de Práctica Supervisada, lo que incluye la revisión continua de sus expedientes. Sus atribuciones son: Asesorar a usuarios del bufete popular, asesorar a estudiantes practicantes, cuadrar cada uno de los casos, Revisar demandas presentadas, seguir los procedimientos de cada uno de los procesos, asistir a audiencias, asistir a juntas conciliatorias, llevar control de cada uno de los expedientes de los casos asesorados, todas aquellas funciones contempladas en el manual respectivo y otras que sean asignadas por supervisor, coordinador y demás autoridades de la unidad académica.",
+            supervisor_bufete: "Supervisora Bufete Popular, del Ejercicio de Práctica Supervisada de la Carrera de Licenciatura en Ciencias Jurídicas y Sociales, Abogacía y Notariado, del CUNSOL. Docente responsable de planificar y ejecutar las labores de la modalidad de Bufete Popular del Ejercicio de Práctica Supervisada de la Carrera. Fiscalizar permanentemente la actividad de los estudiantes que realizan el Ejercicio de Práctica Supervisada, mediante la continua revisión de sus expedientes. Comprobar que cada expediente de los estudiantes que realizan el Ejercicio de Práctica Supervisada, cumplan con las obligaciones que les corresponde como estudiantes de la Universidad de San Carlos y las específicas que figuren en los normativos y demás disposiciones aplicables para llevar la Práctica de Bufete (Casos). Velar porque los registros de control de Bufete Popular de los estudiantes que realizan el Ejercicio de Práctica Supervisada, permanezcan en los archivos de la unidad, bajo su resguardo. Emitir opinión sobre el desempeño de los estudiantes que se asignen Bufete Popular, dentro del plazo de ocho (08) días hábiles, así como en los asuntos que le solicite el Coordinador General del Ejercicio de Práctica Supervisada. Elaborar y actualizar los programas, instructivos y circulares en los que se definan características, gestiones y la totalidad de requisitos a satisfacerse para la realización del Ejercicio de Práctica Supervisada de la modalidad de Bufete Popular y elevarlos al Coordinador General de Prácticas para su aprobación. Presentar al Coordinador General de Prácticas un informe sobre las actividades realizadas en la unidad a su cargo durante el ciclo académico, o cuando se le requiera.",
+            supervisor_clinicas: "Supervisor de Clínicas Procesales, del Ejercicio de Práctica Supervisada de la Carrera de Licenciatura en Ciencias Jurídicas y Sociales, Abogacía y Notariado, del CUNSOL. Docente responsable de planificar y organizar las labores de la modalidad de Clínicas Procesales del Ejercicio de Práctica Supervisada de la Carrera. Fiscalizar permanentemente la actividad de los estudiantes que realizan el Ejercicio de Práctica Supervisada, mediante la continua revisión de sus expedientes. Comprobar que cada expediente de los estudiantes que realizan el Ejercicio de Práctica Supervisada, cumplan con las obligaciones que les corresponde como estudiantes de la Universidad de San Carlos y las específicas que figuren en los normativos y demás disposiciones aplicables para llevar las Clínicas. Velar porque los registros de control de Clínicas de los estudiantes que realizan el Ejercicio de Práctica Supervisada, permanezcan en los archivos de la unidad bajo su supervisión. Emitir opinión sobre el desempeño de los estudiantes que se asignen Clínicas, dentro del plazo de ocho (08) días, así como en los asuntos que le solicite el Director General del Ejercicio de Práctica Supervisada.",
+            revisor_tesis: "Revisor de Tesis. Docente responsable de: Asesoramiento en la selección del tema propuesto por los estudiantes que solicitan la admisión y aprobación del tema o punto de Tesis. Impartir el curso de Inducción a la Planeación de la Investigación Científica. Proporcionar a los estudiantes los elementos teórico-prácticos básicos sobre el modelo de plan de investigación. Revisar y corregir las partes del plan de investigación. Resolución de dudas en las clases-taller presencial. Desarrollar el contenido de las 8 sesiones programadas. Rendir informe favorable al Coordinador de la Carrera de los planes de tesis concluidos. Dar fe de la asistencia del alumno. Examinar y explicar correcciones de forma, gramaticales u ortográficas y emitir el dictamen correspondiente. Revisar que el contenido del dictamen del Asesor de Tesis se emita conforme al normativo. Corregir redacción gramatical y ortográfica del informe final. Respetar totalmente el criterio del estudiante y Asesor de Tesis. Emitir dictamen bajo su estricta responsabilidad.",
+            docente_unidad_tesis: "Docente de la Unidad de Tesis, de la Carrera de Licenciatura en Ciencias Jurídicas y Sociales, Abogacía y Notariado, del CUNSOL. Responsable de planificar y organizar las labores de Tesis de la Carrera. Aprobar o improbar la admisión del punto o tema de tesis, planteado por el estudiante; Autorizar la inscripción de los estudiantes para recibir el CURSO DE INDUCCIÓN A LA PLANEACIÓN DE LA INVESTIGACIÓN CIENTÍFICA; Calendarizar CURSO DE INDUCCIÓN A LA PLANEACIÓN DE LA INVESTIGACIÓN CIENTÍFICA. Elaborar y clasificar la base de datos de temas o puntos de tesis aprobados, por áreas, temas, problemas, capítulos y un resumen de la hipótesis planteada y su forma de comprobación; Aprobar EL PLAN DE INVESTIGACIÓN DE TESIS. Disponer el archivo del punto o tema de tesis, cuando el estudiante no asista durante dos veces consecutivas al curso de inducción que fuera asignado, salvo causa debidamente justificada; Organizar grupos de estudiantes para que participen en el curso de Inducción para Elaboración y Presentación de Tesis; organizar y programar periódicamente cuantos cursos estime necesarios y pertinentes que tiendan a la formación y/o actualización de estudiantes, especialmente en temas de planeación de la investigación científica e informes finales, sin que esto sea limitativo. Integrar el Tribunal Examinador; Participar en la creación y actualización de los formatos de control interno y mecanismo de seguridad que sean necesarios para la implementación del normativo para la elaboración DEL TRABAJO DE TESIS Y EXAMEN PUBLICO DE GRADUACIÓN DE LA CARRERA DE LICENCIATURA DE CIENCIAS JURÍDICAS Y SOCIALES, ABOGACÍA Y NOTARIADO DEL CENTRO UNIVERSITARIO DE SOLOLÁ, DE LA UNIVERSIDAD DE SAN CARLOS DE GUATEMALA; Analizar en conjunto con la Coordinación de Carrera, los instructivos correspondientes. Emitir los dictámenes correspondientes de Tesis; Realizar las gestiones necesarias, para celebrar en el futuro un convenio de intercambio de información para la base de datos.",
+            consejero_tesis: "Consejero Docente de la Unidad de Tesis. Responsable de planificar y organizar las labores de Tesis. Aprobar o improbar la admisión del punto o tema de tesis. Autorizar inscripción para curso de inducción. Calendarizar curso de inducción. Elaborar base de datos de temas aprobados. Aprobar el Plan de Investigación. Disponer el archivo del punto si hay inasistencia. Organizar grupos de estudiantes. Integrar Tribunal Examinador. Participar en creación de formatos de control interno. Emitir dictámenes correspondientes.",
+            supervisor_eps: "Supervisor de la Unidad de Ejercicio Profesional Supervisado (EPS). Funciones principales: 1) Elaborar el Proyecto del Plan General de Actividades del EPS y someterlo a aprobación. 2) Programar las actividades del Plan General. 3) Proyectar la Ejecución del Plan. 4) Preparar el proyecto del informe anual. 5) Organizar el trabajo del personal responsable de seguimiento académico. 6) Preparar las sesiones del Comité Director. 7) Proponer lugares y dependencias para realizar el EPS. 8) Elaborar el proyecto anual de presupuesto del EPS. 9) Proponer el nombramiento del personal de Supervisión. 10) Promover acciones de divulgación. 11) Orientar el Seminario de la fase preparatoria. 12) Orientar el trabajo del Equipo de Regionalización. 13) Atender consultas de practicantes. 14) Aprobar el plan de trabajo de los practicantes. 15) Ejecutar disposiciones del Comité Director.",
+            examen_tecnico: "Docente de la Unidad de Examen Técnico Profesional. Planificar y realizar las labores del Examen Técnico Profesional de la Carrera. Revisar el cumplimiento de requisitos y reglamentos por parte de estudiantes solicitantes. Informar al Coordinador de la Carrera y al Secretario del Centro sobre anomalías detectadas en los expedientes. Analizar en conjunto con la Coordinación de la Carrera y Secretaría los instructivos correspondientes. Establecer mecanismos de comunicación con la Secretaría del Centro para planificación. Realizar talleres de preparación con los estudiantes para actualizar competencias en las Áreas Prácticas.",
+            investigacion_coord: "Docente encargado de coordinar, planificar, gestionar, administrar y ejecutar el desarrollo de proyectos de investigación. Participar en las reuniones de trabajo académicas y administrativas. Gestionar recursos ante la DIGI. Coordinar las actividades administrativas, de gabinete y de campo. Coordinar tareas al personal. Análisis e interpretación de datos. Elaborar informes mensuales, de avances y final. Elaborar artículo publicable. Difundir resultados. Responsable del control de asistencia. Elaborar y evaluar el Plan Operativo Anual.",
+            investigacion_doc: "Docente encargado de colaborar con el Coordinador del Departamento de Investigación. Gestionar recursos ante la DIGI. Elaborar investigaciones requeridas. Contribuir en la redacción, estilo, revisión, análisis e interpretación de los resultados. Aportar insumos para la elaboración del informe final y artículo publicable. Elaborar informes del trabajo realizado.",
+            coord_vacaciones: "Docente encargada de Coordinar Escuela de Vacaciones. Organizar, coordinar y supervisar la docencia. Coordinar y revisar los programas. Responsable del control de asistencia. Planificar actividades académicas. Responsable de la entrega de Actas. Firmar, sellar y revisar actas de notas. Supervisar publicación de notas. Organizar actividades académicas. Elaborar y evaluar el Plan Operativo Anual. Asesorar a los docentes en la elaboración de exámenes.",
+            docente_vacaciones: "Elaborar el programa del curso; Planificar su docencia; Brindar asesoría a estudiantes y atender consultas. Calificar exámenes y trabajos. Elaborar cuadros de zonas. Informar a su coordinador. Publicar a los estudiantes las zonas. Presentarse con la Evaluación al Coordinador con cinco días de anticipación. Es obligación presentarse a firmar las Actas. Enviar las Actas de notas debidamente firmadas. Asistencia a capacitaciones. Apoyar al coordinador de la Carrera.",
+            postgrado_coord: "Encargado de Coordinar el Programa de Estudios de Postgrado. Planificar, organizar, dirigir y controlar las actividades. Convocar y presidir las reuniones. Elaborar el Presupuesto anual. Proponer nombramiento del personal. Elaborar la memoria anual. Presentar informes. Promover y coordinar actividades de docencia e investigación. Controlar tesis. Programar y coordinar los cursos. Supervisar y evaluar programas de cursos.",
+            postgrado_doc: "Impartir docencia del curso asignado, realizar tutorías y asesorías. Presentar el programa del curso y la calendarización al Coordinador para su aprobación con quince días de anticipación. Entregar a los estudiantes el programa. Asistir a todas las sesiones convocadas. Entregar resultados de evaluaciones durante los cinco días hábiles posteriores. Participar en exámenes generales privados de tesis."
+        };
+
+        const radios = document.getElementsByName('metodo_atribucion');
+        const zonaAutomatica = document.getElementById('zona_automatica');
+        const textarea = document.getElementById('atribuciones_especificas');
+        const checkboxes = document.querySelectorAll('.checkbox-grid input[type="checkbox"]');
+        const cursoInput = document.getElementById('curso');
+        const seccionInput = document.getElementById('seccion');
+        const cicloInput = document.getElementById('ciclo');
+
+        radios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'auto') {
+                    zonaAutomatica.classList.remove('disabled-area');
+                    textarea.readOnly = true;
+                    textarea.placeholder = "Seleccione roles arriba para generar el texto...";
+                    reconstruirTexto();
+                } else {
+                    zonaAutomatica.classList.add('disabled-area');
+                    textarea.readOnly = false;
+                    textarea.placeholder = "Escriba o pegue las atribuciones aquí...";
+                }
+            });
+        });
+
+        function reconstruirTexto() {
+            if (document.querySelector('input[name="metodo_atribucion"]:checked').value === 'manual') return;
+
+            let textoFinal = "";
+            
+            const curso = cursoInput.value;
+            if (curso) {
+                textoFinal += `Docente encargado de impartir el curso de: ${curso}`;
+                if (seccionInput.value) textoFinal += `, sección ${seccionInput.value}`;
+                if (cicloInput.value) textoFinal += `, ${cicloInput.value} ciclo`;
+                textoFinal += ". ";
+            }
+
+            checkboxes.forEach(chk => {
+                if (chk.checked && textosAtribuciones[chk.value]) {
+                    if (textoFinal.length > 0 && !textoFinal.endsWith(" ")) textoFinal += "\n\n";
+                    textoFinal += textosAtribuciones[chk.value];
+                }
+            });
+
+            textarea.value = textoFinal;
+        }
+
+        checkboxes.forEach(chk => chk.addEventListener('change', reconstruirTexto));
+        cursoInput.addEventListener('input', reconstruirTexto);
+        seccionInput.addEventListener('input', reconstruirTexto);
+        cicloInput.addEventListener('input', reconstruirTexto);
+    </script>
+
+    <script src="./renderer.js"></script>
+</body>
+</html>
